@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: scamshield-backend
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/scamshield}
+    username: ${SPRING_DATASOURCE_USERNAME:scamshield}
+    password: ${SPRING_DATASOURCE_PASSWORD:scamshield_dev_pass}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+
+  ai:
+    openai:
+      api-key: ${GROQ_API_KEY:placeholder-key}
+      base-url: https://api.groq.com/openai
+      chat:
+        options:
+          model: openai/gpt-oss-120b
+          temperature: 0.2
+      embedding:
+        enabled: false
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1024
+        distance-type: COSINE_DISTANCE
+        index-type: HNSW
+app:
+  nvidia:
+    base-url: https://integrate.api.nvidia.com
+    embedding-model: nvidia/nemotron-3.5-embed-1b
+    embedding-dimensions: 1024
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
