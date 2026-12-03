@@ -9,5 +9,6 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface ComplaintDraftRepository extends JpaRepository<ComplaintDraft, UUID> {
-
+    Optional<ComplaintDraft> findFirstByRedactedSummaryAndStatusOrderByIdDesc(
+            String redactedSummary, ComplaintStatus status);
 }

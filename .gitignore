@@ -1,6 +1,6 @@
 # Secrets
 .env
-
+.env.example
 # Python / Evals
 .venv/
 __pycache__/

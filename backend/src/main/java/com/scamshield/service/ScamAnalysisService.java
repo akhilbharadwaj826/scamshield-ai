@@ -145,15 +145,25 @@ public class ScamAnalysisService {
             if (draftComplaintBody.isBlank()) {
                 draftComplaintBody = buildFallbackComplaint(safeCategory, redactedMessage, indicators);
             }
-            ComplaintDraft draft = new ComplaintDraft(
-                    truncate(redactedMessage, 2000),
-                    safeCategory,
-                    boundedScore,
-                    truncate(draftComplaintBody, 4000)
-            );
-            ComplaintDraft saved = complaintDraftRepository.save(draft);
-            complaintDraftId = saved.getId();
-            complaintStatus = saved.getStatus();
+
+            String summaryKey = truncate(redactedMessage, 2000);
+            String finalDraftBody = truncate(draftComplaintBody, 4000);
+
+            ComplaintDraft draft = complaintDraftRepository
+                    .findFirstByRedactedSummaryAndStatusOrderByIdDesc(
+                            summaryKey, ComplaintStatus.CONFIRMED)
+                    .orElseGet(() -> complaintDraftRepository.save(
+                            new ComplaintDraft(
+                                    summaryKey,
+                                    safeCategory,
+                                    boundedScore,
+                                    finalDraftBody
+                            )
+                    ));
+
+            complaintDraftId = draft.getId();
+            complaintStatus = draft.getStatus();
+            draftComplaintBody = draft.getDraftBody();
         }
 
         List<String> redFlags = assessment.redFlags() != null
@@ -193,6 +203,7 @@ public class ScamAnalysisService {
 
         draft.confirm();
         ComplaintDraft saved = complaintDraftRepository.save(draft);
+        analysisCacheService.evictAnalysis(saved.getRedactedSummary());
 
         return new ComplaintActionResponse(
                 saved.getId(),

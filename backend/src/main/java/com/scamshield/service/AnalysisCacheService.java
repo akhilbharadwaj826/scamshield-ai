@@ -92,4 +92,10 @@ public class AnalysisCacheService {
             throw new IllegalStateException("SHA-256 algorithm not available", ex);
         }
     }
+    public void evictAnalysis(String redactedMessage) {
+        if (redactedMessage == null || redactedMessage.isBlank()) {
+            return;
+        }
+        redisTemplate.delete(buildKey(redactedMessage));
+    }
 }
