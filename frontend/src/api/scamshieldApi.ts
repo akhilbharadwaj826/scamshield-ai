@@ -2,6 +2,7 @@ import type {
   AnalyzeRequest,
   AnalyzeResponse,
   ComplaintActionResponse,
+  EvidenceReport,
 } from '../types/scamshield';
 
 export class ApiError extends Error {
@@ -46,4 +47,17 @@ export async function dismissComplaint(draftId: string): Promise<ComplaintAction
     method: 'POST',
   });
   return parseJsonOrThrow<ComplaintActionResponse>(response);
+}
+
+export async function getEvidenceReport(id: string, signal?: AbortSignal): Promise<EvidenceReport> {
+  const response = await fetch(`/api/v1/complaints/${encodeURIComponent(id)}/evidence`, { signal });
+  return parseJsonOrThrow<EvidenceReport>(response);
+}
+
+export async function downloadEvidencePdf(id: string, signal?: AbortSignal): Promise<Blob> {
+  const response = await fetch(`/api/v1/complaints/${encodeURIComponent(id)}/evidence.pdf`, { signal });
+  if (!response.ok) {
+    throw new ApiError(`Evidence download failed (${response.status})`, response.status);
+  }
+  return response.blob();
 }

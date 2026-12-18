@@ -22,6 +22,18 @@ public class ComplaintDraft {
     @Column(name = "risk_score", nullable = false)
     private int riskScore;
 
+    @Column(name = "incident_timestamp")
+    private Instant incidentTimestamp;
+
+    @Column(name = "risk_level", length = 16)
+    private String riskLevel;
+
+    @Column(name = "evidence_redacted_message", columnDefinition = "text")
+    private String evidenceRedactedMessage;
+
+    @Column(name = "evidence_indicators_json", columnDefinition = "text")
+    private String evidenceIndicatorsJson;
+
     @Column(name = "draft_body", nullable = false, length = 4000)
     private String draftBody;
 
@@ -47,6 +59,16 @@ public class ComplaintDraft {
         this.riskScore = riskScore;
         this.draftBody = draftBody;
         this.status = ComplaintStatus.PENDING_CONFIRMATION;
+    }
+
+    public ComplaintDraft(String redactedSummary, String scamCategory, int riskScore, String draftBody,
+                          Instant incidentTimestamp, String riskLevel, String evidenceRedactedMessage,
+                          String evidenceIndicatorsJson) {
+        this(redactedSummary, scamCategory, riskScore, draftBody);
+        this.incidentTimestamp = incidentTimestamp;
+        this.riskLevel = riskLevel;
+        this.evidenceRedactedMessage = evidenceRedactedMessage;
+        this.evidenceIndicatorsJson = evidenceIndicatorsJson;
     }
 
     @PrePersist
@@ -91,6 +113,22 @@ public class ComplaintDraft {
 
     public int getRiskScore() {
         return riskScore;
+    }
+
+    public Instant getIncidentTimestamp() {
+        return incidentTimestamp;
+    }
+
+    public String getRiskLevel() {
+        return riskLevel;
+    }
+
+    public String getEvidenceRedactedMessage() {
+        return evidenceRedactedMessage;
+    }
+
+    public String getEvidenceIndicatorsJson() {
+        return evidenceIndicatorsJson;
     }
 
     public String getDraftBody() {

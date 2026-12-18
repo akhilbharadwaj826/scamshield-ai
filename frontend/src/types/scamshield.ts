@@ -1,4 +1,4 @@
-export type ComplaintStatus = 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'DISMISSED';
+export type ComplaintStatus = 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'DISMISSED' | 'EXPIRED';
 
 export interface AnalyzeRequest {
   message: string;
@@ -25,6 +25,19 @@ export interface AnalyzeResponse {
 }
 
 export interface ComplaintActionResponse {
-  complaintDraftId: string;
-  complaintStatus: ComplaintStatus;
+  id: string;
+  status: ComplaintStatus;
+  complaintStatus?: ComplaintStatus;
+}
+
+export interface EvidenceReport {
+  complaintId: string;
+  incidentTimestamp: string | null;
+  riskScore: number;
+  riskLevel: string;
+  scamCategory: string;
+  redactedMessage: string;
+  extractedIndicators: ExtractedIndicator[];
+  enrichmentFindings: string[];
+  finalComplaintText: string;
 }

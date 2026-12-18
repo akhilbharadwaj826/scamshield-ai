@@ -1,6 +1,14 @@
 server:
   port: 8080
 
+scamshield:
+  features:
+    evidence: ${SCAMSHIELD_FEATURE_EVIDENCE:true}
+    enrichment: ${SCAMSHIELD_FEATURE_ENRICHMENT:false}
+    ocr: ${SCAMSHIELD_FEATURE_OCR:false}
+    kafka: ${SCAMSHIELD_FEATURE_KAFKA:false}
+    telegram: ${SCAMSHIELD_FEATURE_TELEGRAM:false}
+
 spring:
   application:
     name: scamshield-backend
@@ -24,9 +32,11 @@ spring:
       port: ${SPRING_DATA_REDIS_PORT:6379}
 
   ai:
+    model:
+      chat: openai
     openai:
       api-key: ${GROQ_API_KEY:placeholder-key}
-      base-url: https://api.groq.com/openai
+      base-url: https://api.groq.com/openai/v1
       chat:
         options:
           model: openai/gpt-oss-120b

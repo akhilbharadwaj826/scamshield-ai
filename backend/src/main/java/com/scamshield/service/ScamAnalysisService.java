@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -157,7 +158,11 @@ public class ScamAnalysisService {
                                     summaryKey,
                                     safeCategory,
                                     boundedScore,
-                                    finalDraftBody
+                                            finalDraftBody,
+                                            Instant.now(),
+                                            riskLevel,
+                                            EvidencePrivacy.redact(redactedMessage),
+                                            EvidenceSnapshotCodec.encode(objectMapper, indicators)
                             )
                     ));
 

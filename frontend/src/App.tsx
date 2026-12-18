@@ -16,6 +16,7 @@ import {
   ApiError,
 } from './api/scamshieldApi';
 import type { AnalyzeResponse, ComplaintStatus } from './types/scamshield';
+import EvidenceActions from './components/EvidenceActions';
 
 export default function App() {
   const [message, setMessage] = useState('');
@@ -58,10 +59,8 @@ export default function App() {
           ? await confirmComplaint(result.complaintDraftId)
           : await dismissComplaint(result.complaintDraftId);
 
-      const nextStatus: ComplaintStatus =
-        updated.complaintStatus ??
-        (updated as { status?: ComplaintStatus }).status ??
-        (action === 'confirm' ? 'CONFIRMED' : 'DISMISSED');
+      const nextStatus: ComplaintStatus | undefined = updated.status ?? updated.complaintStatus;
+      if (!nextStatus) throw new Error('The server did not return a complaint status.');
 
       setResult((prev) =>
         prev ? { ...prev, complaintStatus: nextStatus } : prev
@@ -97,9 +96,6 @@ export default function App() {
     setStatusMessage(null);
     setCopied(false);
   }
-
-  const isFinalized =
-    result?.complaintStatus === 'CONFIRMED' || result?.complaintStatus === 'DISMISSED';
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6">
@@ -256,7 +252,7 @@ export default function App() {
                   {result.draftComplaintBody}
                 </pre>
 
-                {!isFinalized ? (
+                {result.complaintStatus === 'PENDING_CONFIRMATION' ? (
                   <div className="flex items-center gap-3">
                     <button
                       type="button"
@@ -279,7 +275,12 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3">
+                  <div className="space-y-3">
+                    <EvidenceActions
+                      key={result.complaintDraftId}
+                      complaintId={result.complaintDraftId}
+                      status={result.complaintStatus}
+                    />
                     <button
                       type="button"
                       onClick={handleReturnHome}
